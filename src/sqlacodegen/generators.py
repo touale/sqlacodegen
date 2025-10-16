@@ -748,6 +748,7 @@ class DeclarativeGenerator(TablesGenerator):
         "nojoined",
         "nobidi",
         "with_asyncattrs",
+        "allow_extend_existing",
     }
 
     def __init__(
@@ -1176,7 +1177,7 @@ class DeclarativeGenerator(TablesGenerator):
 
     def render_table_args(self, table: Table) -> str:
         args: list[str] = []
-        kwargs: dict[str, str] = {}
+        kwargs: dict[str, str | bool] = {}
 
         # Render constraints
         for constraint in sorted(table.constraints, key=get_constraint_sort_key):
@@ -1201,6 +1202,9 @@ class DeclarativeGenerator(TablesGenerator):
 
         if table.comment:
             kwargs["comment"] = table.comment
+
+        if "allow_extend_existing" in self.options:
+            kwargs["extend_existing"] = True
 
         if kwargs:
             formatted_kwargs = pformat(kwargs)
