@@ -204,6 +204,9 @@ class TablesGenerator(CodeGenerator):
         for model in models:
             self.collect_imports_for_model(model)
 
+        if "with_asyncattrs" in self.options:
+            self.add_literal_import("sqlalchemy.ext.asyncio", "AsyncAttrs")
+
     def collect_imports_for_model(self, model: Model) -> None:
         if model.__class__ is Model:
             self.add_import(Table)
@@ -725,6 +728,7 @@ class DeclarativeGenerator(TablesGenerator):
         "use_inflect",
         "nojoined",
         "nobidi",
+        "with_asyncattrs",
     }
 
     def __init__(
@@ -736,6 +740,8 @@ class DeclarativeGenerator(TablesGenerator):
         indentation: str = "    ",
         base_class_name: str = "Base",
     ):
+        if "with_asyncattrs" in options:
+            base_class_name += ", AsyncAttrs"
         super().__init__(metadata, bind, options, indentation=indentation)
         self.base_class_name: str = base_class_name
         self.inflect_engine = inflect.engine()
