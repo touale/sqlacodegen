@@ -749,6 +749,7 @@ class DeclarativeGenerator(TablesGenerator):
         "nobidi",
         "with_asyncattrs",
         "allow_extend_existing",
+        "norelationships",
     }
 
     def __init__(
@@ -824,11 +825,12 @@ class DeclarativeGenerator(TablesGenerator):
                     model.columns.append(column_attr)
 
         # Add relationships
-        for model in models_by_table_name.values():
-            if isinstance(model, ModelClass):
-                self.generate_relationships(
-                    model, models_by_table_name, links[model.table.name]
-                )
+        if "norelationships" not in self.options:
+            for model in models_by_table_name.values():
+                if isinstance(model, ModelClass):
+                    self.generate_relationships(
+                        model, models_by_table_name, links[model.table.name]
+                    )
 
         # Nest inherited classes in their superclasses to ensure proper ordering
         if "nojoined" not in self.options:
